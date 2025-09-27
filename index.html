@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Magic Period Play Kit ✨</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff6b9a; --muted:#9aa6b2; --glass: rgba(255,255,255,0.04);
+      --happy:#ffd166; --calm:#7dd3fc; --note-bg:#1b2330;
+      font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;background:linear-gradient(180deg,var(--bg),#071022);color:#e6eef6;}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px;position:relative;}
+    .card{width:1000px;max-width:100%;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(2,6,23,0.6);display:grid;grid-template-columns:1fr 380px;gap:20px;position:relative;z-index:1;}
+    header h1{margin:0;font-size:28px;color:var(--accent);}
+    header p{margin:6px 0 18px;color:var(--muted);}
+    .left{padding:8px;}
+    .controls{display:flex;flex-direction:column;gap:12px;}
+    label{font-size:13px;color:var(--muted);}
+    input,select,textarea{background:var(--glass);border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:10px;color:inherit;}
+    .btn{display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#ff9ac2);border:none;color:#061022;font-weight:600;cursor:pointer;transition:0.2s;}
+    .btn:hover{transform:scale(1.05);}
+    .summary{margin-top:12px;padding:12px;border-radius:12px;background:var(--note-bg);border:1px solid rgba(255,255,255,0.03);}
+    .happy{display:flex;align-items:center;gap:12px;}
+    .emoji{font-size:48px;cursor:pointer;transition:0.2s;}
+    .emoji:hover{transform:scale(1.2);}
+    .right{padding:12px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);border-radius:12px;border:1px solid rgba(255,255,255,0.03);}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px;}
+    .day{padding:10px;border-radius:8px;text-align:center;background:rgba(255,255,255,0.02);cursor:pointer;transition:0.2s;position:relative;}
+    .day:hover{background:rgba(255,255,255,0.08);}
+    .period{background:linear-gradient(180deg,#ff6b9a,#ff90b8);color:#061022;font-weight:700;}
+    .ovulation{background:linear-gradient(180deg,#ffd166,#ffe69a);color:#061022;}
+    .note{font-size:13px;color:var(--muted);margin-top:10px;}
+    .self-care-cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+    .card-item{padding:10px;background:var(--note-bg);border-radius:12px;cursor:pointer;transition:0.2s;flex:1 1 45%;}
+    .card-item:hover{transform:scale(1.05);background:linear-gradient(90deg,var(--happy),#ffd99e);}
+    #confetti{position:absolute;pointer-events:none;left:0;top:0;width:100%;height:100%;z-index:0;}
+    footer{margin-top:12px;color:var(--muted);font-size:13px;}
+
+    /* Toast Styles */
+    #toast-container{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;}
+    .toast{background: linear-gradient(90deg,#ffd166,#ff9ac2); color:#061022; padding:12px 16px; border-radius:12px; margin-top:6px; min-width:200px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.3); animation: slideUp 0.5s ease forwards; font-size:14px;}
+    @keyframes slideUp{0%{opacity:0;transform:translateY(20px);}100%{opacity:1;transform:translateY(0);}}
+
+    @media (max-width:880px){.card{grid-template-columns:1fr} #confetti{height:120vh}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="card-root">
+    <canvas id="confetti"></canvas>
+
+    <div class="left">
+      <header>
+        <h1>Magic Period Play Kit ✨</h1>
+        <p>Play, track, and boost your mood. Click emojis, mark calendar, collect cards, and enjoy calming music!</p>
+      </header>
+
+      <div class="controls">
+        <div>
+          <label for="start">Last period start date</label>
+          <input type="date" id="start" />
+        </div>
+
+        <div>
+          <label for="length">Average cycle length (days)</label>
+          <select id="length">
+            <option value="28">28</option>
+            <option value="26">26</option>
+            <option value="30">30</option>
+            <option value="32">32</option>
+            <option value="35">35</option>
+          </select>
+        </div>
+
+        <div class="happy">
+          <div class="emoji" data-mood="happy">🌙</div>
+          <div class="emoji" data-mood="sad">🌙</div>
+          <div class="emoji" data-mood="excited">🌙</div>
+          <div class="emoji" data-mood="relaxed">🌙</div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn" id="calcBtn">Calculate</button>
+          <button class="btn" id="happyBtn" style="background:linear-gradient(90deg,var(--happy),#ffd99e);">Make it Happy</button>
+          <button class="btn" id="musicBtn" style="background:linear-gradient(90deg,var(--calm),#bde0fe);">Play Calm Music 🎶</button>
+        </div>
+
+        <div class="summary" id="summary">
+          <div id="status">Select a mood or calculate next period to see updates.</div>
+          <div class="note">Friendly tracker — not medical advice.</div>
+        </div>
+
+        <div class="self-care-cards" id="cards"></div>
+      </div>
+
+      <footer>All interactions happen in-browser. Your notes and moods are saved locally.</footer>
+    </div>
+
+    <div class="right">
+      <h3>Upcoming 14-day view</h3>
+      <div class="calendar" id="calendar"></div>
+      <div class="note">Click on days to add mini notes.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Music -->
+<audio id="calmTrack" loop>
+  <source src="https://www.youtube.com/watch?v=NnmHLUFfBOM&list=RDNnmHLUFfBOM&start_radio=1" type="audio/mpeg">
+</audio>
+<audio id="funTrack" loop>
+  <source src="https://www.youtube.com/watch?v=NnmHLUFfBOM&list=RDNnmHLUFfBOM&start_radio=1" type="audio/mpeg">
+</audio>
+
+<!-- Chocolate sound -->
+<audio id="chocolateSound">
+  <source src="https://www.youtube.com/watch?v=NnmHLUFfBOM&list=RDNnmHLUFfBOM&start_radio=1" type="audio/mpeg">
+</audio>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const confettiCanvas = $('confetti');
+const ctx = confettiCanvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){ confettiCanvas.width = confettiCanvas.offsetWidth; confettiCanvas.height = confettiCanvas.offsetHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+function spawnConfetti(){
+  const colors = ['#ffd166','#ff6b9a','#7dd3fc','#bde0fe','#ffc6ff','#c8f7c5'];
+  for(let i=0;i<120;i++){
+    particles.push({x:Math.random()*confettiCanvas.width,y:Math.random()*-confettiCanvas.height,vx:(Math.random()-0.5)*3,vy:2+Math.random()*6,r:6+Math.random()*8,color:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*360,vr:(Math.random()-0.5)*10});
+  }
+  if(!animating) animate();
+}
+function draw(){ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);for(let p of particles){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);ctx.restore();}}
+let animating=false;
+function animate(){animating=true;for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.rot+=p.vr;if(p.y>confettiCanvas.height+50)particles.splice(i,1);}draw();if(particles.length>0)requestAnimationFrame(animate);else animating=false;}
+
+function parseDate(input){if(!input) return null; const d=new Date(input); return isNaN(d)?null:d;}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function formatDate(d){return d.toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+function calcNextPeriod(start,cycleLength){const today=new Date();let s=new Date(start);while(s<today){s=addDays(s,cycleLength);if(s-today>1000*60*60*24*400) break;}return s;}
+
+function updateCalendar(nextStart,cycleLength){
+  const cal=$('calendar'); cal.innerHTML='';
+  const start=new Date();
+  for(let i=0;i<14;i++){
+    const day=addDays(start,i);
+    const el=document.createElement('div'); el.className='day'; el.textContent=day.getDate();
+    const diff=Math.round((day-nextStart)/(1000*60*60*24));
+    if(diff>=0&&diff<5){ el.classList.add('period'); el.title='Period day'; }
+    const ovStart=addDays(nextStart,-14);
+    const ovDiff=Math.round((day-ovStart)/(1000*60*60*24));
+    if(ovDiff>=0&&ovDiff<3) el.classList.add('ovulation');
+
+    el.addEventListener('click', ()=>{
+      let note=prompt('Add a mini note or self-care tip for this day:', localStorage.getItem('note-'+day.toDateString())||'');
+      if(note){ localStorage.setItem('note-'+day.toDateString(), note); el.title=note; spawnConfetti(); showToast('Note saved! ✨'); }
+    });
+    const savedNote=localStorage.getItem('note-'+day.toDateString());
+    if(savedNote) el.title=savedNote;
+    cal.appendChild(el);
+  }
+}
+
+// Chocolate sound on buttons
+const chocolateSound = $('chocolateSound');
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    chocolateSound.currentTime = 0;
+    chocolateSound.play();
+  });
+});
+
+$('calcBtn').addEventListener('click',()=>{
+  const start=parseDate($('start').value); const cycle=parseInt($('length').value,10);
+  if(!start){ $('status').textContent='Please enter a valid date.'; return; }
+  const next=calcNextPeriod(start,cycle); const today=new Date();
+  const daysUntil=Math.round((next-today)/(1000*60*60*24));
+  if(daysUntil===0){ $('status').textContent=`It's period day — be gentle with yourself.`; }
+  else { $('status').textContent=`Next period starts on ${formatDate(next)} — in ${daysUntil} day${daysUntil>1?'s':''}.`; }
+  updateCalendar(next,cycle);
+  localStorage.setItem('lastPeriodStart',$('start').value);
+  localStorage.setItem('cycleLength',cycle);
+});
+
+$('happyBtn').addEventListener('click',()=>{
+  const messages=['You are strong. 💖','Treat yourself today — tea, rest, warm bath. 🫖','You are valid and loved. 🌟','Dance a little — even a room twirl! 💃'];
+  const m=messages[Math.floor(Math.random()*messages.length)];
+  $('status').textContent=m;
+  spawnConfetti();
+});
+
+// Mood Board with floating moon
+function floatMoon(x,y){
+  const moon = document.createElement('div');
+  moon.textContent = '🌙';
+  moon.style.position='absolute';
+  moon.style.left=x+'px'; moon.style.top=y+'px';
+  moon.style.fontSize='32px'; moon.style.opacity=1;
+  moon.style.transition='all 1.5s ease-out';
+  document.body.appendChild(moon);
+  setTimeout(()=>{moon.style.top=(y-100)+'px'; moon.style.opacity=0;},10);
+  setTimeout(()=>{moon.remove();},1600);
+}
+document.querySelectorAll('.emoji').forEach(e=>{
+  e.addEventListener('click',(ev)=>{
+    const mood=e.dataset.mood;
+    const responses={happy:'Yay! Keep smiling 😊',sad:'It’s ok to rest 😌',excited:'Time to celebrate! 🥳',relaxed:'Breathe and enjoy 😇'};
+    $('status').textContent=responses[mood]||'Have a good day!';
+    spawnConfetti();
+    const rect = e.getBoundingClientRect();
+    floatMoon(rect.left + rect.width/2, rect.top);
+  });
+});
+
+// Music Toggle
+const musicBtn=$('musicBtn'); const calmTrack=$('calmTrack'); const funTrack=$('funTrack');
+let playingTrack=null;
+musicBtn.addEventListener('click',()=>{
+  if(!playingTrack){ calmTrack.play(); playingTrack=calmTrack; musicBtn.textContent='Pause Calm Music ⏸️'; }
+  else{ playingTrack.pause(); playingTrack=null; musicBtn.textContent='Play Calm Music 🎶'; }
+});
+
+// Toast Function
+function showToast(message){
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(()=>{ toast.remove(); }, 2000);
+}
+
+// Self-care cards
+const cardMessages=['You deserve a warm bath 🛁','Take a walk 🚶‍♀️','Listen to favorite song 🎵','Treat yourself with chocolate 🍫','Meditate for 5 min 🧘‍♀️','Write your thoughts ✍️'];
+const cards=$('cards');
+cardMessages.forEach(msg=>{
+  const div=document.createElement('div'); div.className='card-item'; div.textContent=msg;
+  div.addEventListener('click',()=>{
+    showToast('Collected! ✨ '+msg);
+    spawnConfetti();
+  });
+  cards.appendChild(div);
+});
+
+// Load saved date
+(function(){
+  const saved=localStorage.getItem('lastPeriodStart'); const savedLen=localStorage.getItem('cycleLength');
+  if(saved) $('start').value=saved; if(savedLen) $('length').value=savedLen;
+})();
+</script>
+</body>
+</html>
